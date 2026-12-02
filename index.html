@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול הזמנות חטיפים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 7h16l-1.5 12.2a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8L4 7Zm4-3h8l1 3H7l1-3Z"/></svg>
+      </div>
+      <div>
+        <h1>ניהול הזמנות חטיפים</h1>
+        <p id="meta-line" class="muted small">אין נתונים טעונים</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btn-paste" class="btn primary" type="button">הדבקת נתונים</button>
+      <label class="btn" tabindex="0">טעינת קובץ<input type="file" id="file-input" accept=".xlsx,.xls,.csv,.txt" hidden></label>
+      <button id="btn-export" class="btn" type="button" disabled>ייצוא לאקסל</button>
+      <button id="btn-clear" class="btn ghost" type="button" disabled>ניקוי נתונים</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="empty" class="empty">
+      <h2>מתחילים בהדבקת השאילתה</h2>
+      <ol>
+        <li>הריצו את השאילתה במערכת וסמנו את כל הטבלה <b>כולל שורת הכותרות</b>.</li>
+        <li>העתיקו (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
+        <li>חזרו לכאן והדביקו (<kbd>Ctrl</kbd>+<kbd>V</kbd>) בכל מקום בעמוד, או לחצו על "הדבקת נתונים". אפשר גם לטעון קובץ אקסל.</li>
+      </ol>
+      <p class="muted">הנתונים נשמרים רק בדפדפן שלכם ולא נשלחים לשום שרת. סימוני "סופק" נשמרים לפי מספר מסמך, כך שהם נשארים גם כשמדביקים שאילתה חדשה.</p>
+      <button class="btn primary lg" type="button" data-open-paste>הדבקת נתונים</button>
+    </section>
+
+    <section id="dash" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="filters" role="search">
+        <label class="field">
+          <span>אספקה מ-</span>
+          <input type="date" id="f-from">
+        </label>
+        <label class="field">
+          <span>עד</span>
+          <input type="date" id="f-to">
+        </label>
+        <label class="field">
+          <span>ספק</span>
+          <select id="f-supplier"><option value="">כל הספקים</option></select>
+        </label>
+        <label class="field">
+          <span>דחיפות</span>
+          <select id="f-urgency">
+            <option value="">הכל</option>
+            <option value="urgent">דחוף בלבד</option>
+            <option value="normal">לא דחוף</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>חיפוש</span>
+          <input type="search" id="f-q" placeholder="לקוח, פריט, מק״ט, מספר מסמך…">
+        </label>
+        <button class="btn ghost" id="f-reset" type="button">איפוס סינון</button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="items">לפי פריט</button>
+        <button role="tab" data-tab="suppliers">לפי ספק</button>
+        <button role="tab" data-tab="customers">לפי לקוח (סימון סופק)</button>
+        <button role="tab" data-tab="dates">לפי תאריך אספקה</button>
+      </nav>
+
+      <div id="view"></div>
+    </section>
+  </main>
+
+  <dialog id="paste-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>הדבקת נתוני השאילתה</h2>
+      <p class="muted small">הדביקו כאן את הטבלה שהועתקה מהמערכת או מאקסל, כולל שורת הכותרות. הנתונים החדשים יחליפו את הקיימים, וסימוני "סופק" יישמרו.</p>
+      <textarea id="paste-area" rows="10" placeholder="Ctrl+V"></textarea>
+      <p id="paste-preview" class="small"></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel" type="submit">ביטול</button>
+        <button class="btn primary" id="paste-load" type="button" disabled>טעינה</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

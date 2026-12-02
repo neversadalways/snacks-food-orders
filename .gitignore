@@ -1,0 +1,5 @@
+# Real query exports contain customer data — never commit them to a public repo
+*.xlsx
+*.xls
+*.csv
+*.tsv
